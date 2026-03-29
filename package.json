@@ -1,6 +1,6 @@
 {
   "name": "@wpconstructor/minify-assets",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Cross-platform CLI tool to recursively minify JS and CSS files using esbuild.",
   "keywords": [
     "minify",
