@@ -41,7 +41,7 @@ npm install -g @wpconstructor/minify-assets
 
 After installation, you can run it anywhere without `npx`:
 
-```bash id="xkef48"
+```bash
 wpconstr-minify assets
 ```
 
@@ -134,7 +134,7 @@ Then enqueue files in PHP:
 ```php
 wp_enqueue_script(
 	'my-plugin-script',
-	get_enqueue_url('assets/js/app.min.js'),
+	get_enqueue_url('assets/js/app.js'),
 	array(),
 	'1.0.0',
 	true
