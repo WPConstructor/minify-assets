@@ -1,5 +1,33 @@
 #!/usr/bin/env node
 
+/**
+ * WPConstructor Minify Assets Script (esbuild)
+ *
+ * A lightweight CLI tool to recursively scan a directory and minify
+ * JavaScript and CSS files using esbuild. It generates `.min.js`,
+ * `.min.js.map`, `.min.css` and `.min.css.map` files, along with
+ * source maps, and skips unchanged files using a hash-based cache
+ * system.
+ *
+ * Features:
+ * - Recursive file scanning
+ * - JS & CSS minification
+ * - Source map generation
+ * - Smart caching (skips unchanged files)
+ * - Optional watch mode
+ *
+ * Usage:
+ *   node index.js [directory] [--watch]
+ *
+ * Example:
+ *   node index.js assets --watch
+ *
+ * @author WPConstructor
+ * @version 1.1.0
+ * @since 1.0.0
+ * @license MIT
+ */
+
 const esbuild = require('esbuild');
 const fs = require('fs');
 const path = require('path');
@@ -8,6 +36,8 @@ const crypto = require('crypto');
 const args = process.argv.slice(2);
 
 const watchMode = args.includes('--watch');
+const noSourceMaps = args.includes('--no-sourcemap');
+
 const inputDir =
 	args.find((a) => !a.startsWith('--') && a !== undefined) || 'assets';
 
@@ -75,7 +105,8 @@ function build(file, cache) {
 		minify: true,
 		bundle: false,
 		logLevel: 'info',
-		outfile: outFile
+		outfile: outFile,
+		sourcemap: !noSourceMaps
 	});
 
 	cache[file] = fileHash;
@@ -89,6 +120,7 @@ function run() {
 
 	saveCache(cache);
 
+	// eslint-disable-next-line
 	console.log(`✔ Processed ${files.length} files in ${inputDir}`);
 }
 
@@ -98,6 +130,7 @@ run();
  * 👀 Watch mode (cross-platform polling)
  */
 if (watchMode) {
+	// eslint-disable-next-line
 	console.log('👀 Watching for changes...');
 
 	let lastRun = Date.now();
