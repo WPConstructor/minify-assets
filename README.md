@@ -129,7 +129,9 @@ This tool is ideal for WordPress plugin developers:
 - Keep development files readable
 - Automatically generate production-ready assets
 
-Then enqueue files in PHP:
+Then enqueue files using the get_enqueue_url function:
+
+Check out the [get-enqueue-url.php function Gist](https://gist.github.com/WPConstructor/42ce675ccfcd4794af14bb6ae2e402d7)
 
 ```php
 wp_enqueue_script(
@@ -139,63 +141,6 @@ wp_enqueue_script(
 	'1.0.0',
 	true
 );
-
-/**
- * Returns the correct enqueue URL for a given asset file.
- *
- * Automatically switches between normal and minified versions of
- * JavaScript and CSS files depending on availability and debug mode.
- * 
- * Prepends the plugin url.
- *
- * Logic:
- * - If SCRIPT_DEBUG is enabled and the non-minified file exists,
- *   the original file is returned.
- * - If a `.min.js` or `.min.css` version exists, it will be used.
- * - Otherwise, the original file is returned as a fallback.
- *
- * Example:
- * - style.css → style.min.css (if available)
- * - script.js → script.min.js (if available)
- *
- * @param string $non_min_file_path Relative path to the asset file inside the plugin directory (non min).
- *
- * @return string Full URL to the selected asset file.
- *
- * @since 1.0.0
- */
-// (Use namespace or prefix the function).
-// (Put this function in the main plugin file).
-function get_enqueue_url( $non_min_file_path ) {
-
-	$min_file_path = $non_min_file_path;
-
-	// Detect file type and build .min version.
-	if ( substr( $non_min_file_path, -3 ) === '.js' ) {
-		$min_file_path = substr( $non_min_file_path, 0, -3 ) . '.min.js';
-	} elseif ( substr( $non_min_file_path, -4 ) === '.css' ) {
-		$min_file_path = substr( $non_min_file_path, 0, -4 ) . '.min.css';
-	}
-
-	$base_path = plugin_dir_path( __FILE__ );
-	$base_url  = plugin_dir_url( __FILE__ );
-
-	$non_min_exists = file_exists( $base_path . $non_min_file_path );
-	$min_exists     = file_exists( $base_path . $min_file_path );
-
-	// Use non-min in debug mode if available.
-	if ( defined( 'SCRIPT_DEBUG' ) && SCRIPT_DEBUG && $non_min_exists ) {
-		return $base_url . $non_min_file_path;
-	}
-
-	// Use minified version if available.
-	if ( $min_exists ) {
-		return $base_url . $min_file_path;
-	}
-
-	// fallback.
-	return $base_url . $non_min_file_path;
-}
 ```
 
 ---
